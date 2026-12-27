@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="JalurKita - Aplikasi Navigasi Motor Kota Serang Menggunakan Algoritma Uniform Cost Search (UCS) dari UNIBA menuju Rumah Kost Betah.">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="JalurKita UCS">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>JalurKita – Navigasi Motor UCS (UNIBA → Rumah Kost Betah)</title>
+  <link rel="manifest" href="manifest.json">
+  <script>
+    // Opsional: isi API Key Google Cloud Anda di bawah ini agar Google Maps JS API
+    // langsung aktif saat halaman dibuka, atau masukkan melalui tombol API di UI aplikasi.
+    window.JALURKITA_GOOGLE_MAPS_API_KEY = '';
+
+    window.jalurKitaGetDefaultGoogleApiKey = function() {
+      return window.JALURKITA_GOOGLE_MAPS_API_KEY || '';
+    };
+
+    window.jalurKitaIsGoogleMapsReady = function() {
+      return Boolean(window.google && window.google.maps && window.google.maps.Map);
+    };
+
+    window.jalurKitaLoadGoogleMaps = function(apiKey) {
+      if (window.jalurKitaIsGoogleMapsReady()) {
+        return Promise.resolve(true);
+      }
+      var trimmed = (apiKey || '').trim();
+      if (!trimmed || trimmed === 'YOUR_GOOGLE_MAPS_API_KEY') {
+        return Promise.resolve(false);
+      }
+      if (window._jkMapsPromise && window._jkLoadedKey === trimmed) {
+        return window._jkMapsPromise;
+      }
+
+      window._jkLoadedKey = trimmed;
+      window._jkMapsPromise = new Promise(function(resolve) {
+        var existing = document.getElementById('jalurkita-gmaps-script');
+        if (existing) existing.remove();
+
+        var script = document.createElement('script');
+        script.id = 'jalurkita-gmaps-script';
+        script.async = true;
+        script.defer = true;
+        script.src =
+          'https://maps.googleapis.com/maps/api/js?key=' +
+          encodeURIComponent(trimmed) +
+          '&libraries=places,geometry';
+        script.onload = function() {
+          resolve(window.jalurKitaIsGoogleMapsReady());
+        };
+        script.onerror = function() {
+          window._jkMapsPromise = null;
+          resolve(false);
+        };
+        document.head.appendChild(script);
+      });
+      return window._jkMapsPromise;
+    };
+
+    if (window.JALURKITA_GOOGLE_MAPS_API_KEY) {
+      window.jalurKitaLoadGoogleMaps(window.JALURKITA_GOOGLE_MAPS_API_KEY);
+    }
+  </script>
+</head>
+<body>
+  <!--
+    You can customize the "flutter_bootstrap.js" script.
+    This is useful to provide a custom configuration to the Flutter loader
+    or to give the user feedback during the initialization process.
+
+    For more details:
+    * https://docs.flutter.dev/platform-integration/web/initialization
+  -->
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
